@@ -6,6 +6,23 @@ A neural network that looks at the **flat** picture of a meteor camera (`flat.bm
 
 **The full description, method and all results are in the model card:** [`u_net/1764_images/ml_unet_1764/README.md`](u_net/1764_images/ml_unet_1764/README.md).
 
+## Start here: the notebook
+
+**[`GMN_Auto_Mask_demo.ipynb`](GMN_Auto_Mask_demo.ipynb)** shows which model is called (file, size, checksum, input, output), then the **measurements** on all test sets (it downloads the test pictures from the release `data-v1` once), then the **masks side by side** with the hand-made masks, and lets you run your own flat. Open it in Jupyter or VS Code and run the cells from top to bottom.
+
+## Try it in one minute (nothing else needed)
+
+You need Python and a flat picture. Three example flats (with their hand-made masks) are in `examples/`. The `flat.bmp` of your own camera is in the night's folder that RMS makes.
+
+```bash
+git clone https://github.com/aman-cs-dev/gmn-sky-mask.git
+cd gmn-sky-mask
+pip install numpy opencv-python ai-edge-litert      # on an older Python: tflite-runtime instead of ai-edge-litert
+python examples/predict.py examples/de000y_flat.bmp --truth examples/de000y_true_mask.bmp
+```
+
+It prints the share of the picture that is object (and the IoU with the hand-made mask), and writes `examples/output/de000y_flat_mask.bmp` (black = object, white = sky) and `de000y_flat_overlay.png` (the flat with the object in red). With your own flat: `python examples/predict.py /path/to/flat.bmp`. It takes about half a second per picture on a normal computer. No PyTorch and no GPU are needed.
+
 ## The two models
 
 | File | Size | What it is | Pooled IoU (known / unseen / older 144 / 79 new cameras) |
@@ -19,6 +36,7 @@ Both are 8-bit-weight TFLite files; the numbers are for the TFLite files at cuto
 
 | Folder | Content |
 |---|---|
+| `examples/` | `predict.py` (flat in, mask out) and three example flats with hand-made masks |
 | `models/` | the two TFLite files |
 | `u_net/1764_images/` | training scripts (big model, small models, distillation, input variants), scoring scripts, TFLite conversion and check scripts, notebooks, training log |
 | `u_net/1764_images/ml_unet_1764/README.md` | the model card |

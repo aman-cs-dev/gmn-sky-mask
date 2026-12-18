@@ -10,3 +10,4 @@ results*/
 !models/*.tflite
 __pycache__/
 .ipynb_checkpoints/
+examples/output/
