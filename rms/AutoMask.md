@@ -1,6 +1,6 @@
 # ML Mask: make the mask from the flat with a trained model
 
-**Status: prototype.** The model download link is not set yet, see "Model file" below.
+**Status: prototype.** The model is downloaded from a GitHub Release file, see "Model file" below.
 
 The **ML Mask** button in the Mask tab of SkyFit (`Utils/SkyFit2.py`) makes a first draft of `mask.bmp` from the night's `flat.bmp`. It uses a trained U-Net, run with TensorFlow Lite. You then check it and fix it with the polygon and brush tools, and save it like any other mask.
 
@@ -31,7 +31,7 @@ The model is **not stored in the git repository**. RMS looks for it as `share/au
 
 After that, the saved file is used and nothing is downloaded again. The file name carries the model version, so a newer model gets a new name and is downloaded when needed.
 
-**No internet, or no download link yet?** Put the file anywhere on the computer and point RMS to it:
+**No internet, or the download does not work?** Put the file anywhere on the computer and point RMS to it:
 
 ```
 export RMS_AUTOMASK_MODEL=/path/to/unet_v2.tflite
@@ -39,7 +39,7 @@ export RMS_AUTOMASK_MODEL=/path/to/unet_v2.tflite
 
 (`set RMS_AUTOMASK_MODEL=C:\path\unet_v2.tflite` on Windows.) This is used instead of the download.
 
-> `TODO`: the download link (`MODEL_URL` in `RMS/Routines/AutoMask.py`) is empty until the model is published as a GitHub Release file. Until then, use `RMS_AUTOMASK_MODEL`.
+The download link is `MODEL_URL` in `RMS/Routines/AutoMask.py`: the file `unet_v2.tflite` in the release `model-v2` of https://github.com/aman-cs-dev/gmn-sky-mask . The same repository has the training code, the model card with all results, and (as release files) the training and test pictures.
 
 ## About the model file
 
@@ -75,4 +75,4 @@ In `RMS/Routines/AutoMask.py`:
 - Weakest on small objects (under 5% of the picture), on objects in a corner of a very dark or noisy flat, and on new cameras.
 - Pictures that are not 16:9 are stretched to the model's input size.
 
-`TODO`: link to the model card, the licence of the model and the training data terms.
+Model card, training code and data: https://github.com/aman-cs-dev/gmn-sky-mask (code and models: GPL-3.0). The training and test pictures are flats and masks of GMN cameras; they are released with that repository.

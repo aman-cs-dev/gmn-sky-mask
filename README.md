@@ -2,7 +2,7 @@
 
 A neural network that looks at the **flat** picture of a meteor camera (`flat.bmp`) and draws the **mask** (`mask.bmp`): the trees, buildings and other fixed things that must be ignored. Black (0) = object, white (255) = sky, the same convention as RMS. It was built for the Global Meteor Network (GMN) and runs in SkyFit (the **ML Mask** button) with TensorFlow Lite, without PyTorch.
 
-**Status: private draft.** The code and the two models are under the GPL-3.0 licence (see `LICENSE`). The data is not covered by it: it belongs to the Global Meteor Network, and its release and the authorship are not decided (see the model card, section 10). Always check the result by eye: the model gives a first draft of a mask, not a finished one.
+**Licence:** the code and the two models are under GPL-3.0 (see `LICENSE`). The training and test pictures are flats and masks of Global Meteor Network (GMN) cameras; the GMN agreed to their release (Denis Vida). Always check the result by eye: the model gives a first draft of a mask, not a finished one.
 
 **The full description, method and all results are in the model card:** [`u_net/1764_images/ml_unet_1764/README.md`](u_net/1764_images/ml_unet_1764/README.md).
 
@@ -37,7 +37,7 @@ They are too big for git, so they are attached to the GitHub **Release `data-v1`
 | `weights_pytorch.zip` | PyTorch weights: the big model seed 0 and the small model (2X, seed 1) | the repository folder (the paths inside the zip are already right) |
 | `SHA256SUMS.txt` | checksums of the files above | |
 
-The flats and masks belong to the Global Meteor Network. **Do not make this repository or the release public before the data release has been agreed with the GMN.**
+The flats and masks come from GMN cameras, and the GMN agreed to this release. The file `unet_v2.tflite` that RMS downloads is in a separate small release, **`model-v2`** (only the 4.4 MB model), so RMS does not need the big files.
 
 ## Quick use
 

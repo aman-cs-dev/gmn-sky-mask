@@ -4,7 +4,7 @@ No PyTorch is needed: the model is a .tflite file and runs on the same TFLite ru
 (ai-edge-litert / tflite-runtime, see requirements.txt).
 
 The model file is NOT part of the repository. It is looked for in share/automask/ (ignored by git); if it is not there,
-it is downloaded once from the GitHub Release page and saved there. See Guides/AutoMask.md.
+it is downloaded once from the GitHub Release page (MODEL_URL) and saved there. See Guides/AutoMask.md.
 """
 
 import hashlib
@@ -19,7 +19,7 @@ import numpy as np
 # ---------------- model ----------------
 MODEL_VERSION = 2                                   # change together with MODEL_FILE, MODEL_URL and MODEL_SHA256
 MODEL_FILE = "unet_v{}.tflite".format(MODEL_VERSION)   # name of the saved file (the version is in the name on purpose)
-MODEL_URL = ""                                      # TODO: GitHub Release download link, set once the model is published
+MODEL_URL = "https://github.com/aman-cs-dev/gmn-sky-mask/releases/download/model-v2/unet_v2.tflite"   # GitHub Release file
 # v2 = small U-Net (base 24, distilled), input: standardized brightness + black top-hat, 4,441,904 bytes
 # (v1 = U-Net with a ResNet34 encoder, input: plain brightness + standardized brightness, 24.7 MB, SHA-256 4137cedeae48c90f848ba026df1f91f01b081d1f398aeaaa8126b4ed9c2da854)
 MODEL_SHA256 = "1de086cc677fac65286aa4768415feab2de2e71173f4fff0ad21306fb4c91c60"   # checked after every download
