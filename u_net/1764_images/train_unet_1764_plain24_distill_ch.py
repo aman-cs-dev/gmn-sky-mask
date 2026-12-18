@@ -44,11 +44,16 @@ CUT = 0.2              # decision cutoff used for the masks and the per-country 
 # ----------------------------------------------
 
 # where the data is: on the GPU server (~/gmn_mask/u_net_1764) or on your own computer
-CANDIDATES = [os.path.expanduser("~/gmn_mask/u_net_1764"), "/home/asharma/Desktop/ml_models/u_net/1764_images"]
-ROOT = next(p for p in CANDIDATES if os.path.isdir(f"{p}/final_dataset"))
+CANDIDATES = [os.path.dirname(os.path.abspath(__file__)), os.path.expanduser("~/gmn_mask/u_net_1764"), "/home/asharma/Desktop/ml_models/u_net/1764_images"]
+ROOT = next((p for p in CANDIDATES if os.path.isdir(f"{p}/final_dataset")), None)
+if ROOT is None:
+    raise SystemExit("final_dataset not found. Unzip training_set_1764.zip into u_net/1764_images (see the README of the repository).")
 DATA = f"{ROOT}/final_dataset"                      # 1764 pictures: the 1531 labeled cameras + 233 extra nights of 118 of them (118 from round 1, 115 from round 2) (each extra night has its camera's verified mask)
-TEST_CANDIDATES = [f"{ROOT}/recent_144_reviewed", "/home/asharma/Desktop/ml_models/test_sets/recent_144_reviewed"]
-TEST_DIR = next(p for p in TEST_CANDIDATES if os.path.isdir(p))     # the 144 reviewed newest pictures: NEVER trained on
+TEST_CANDIDATES = [f"{ROOT}/recent_144_reviewed", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "test_sets", "recent_144_reviewed"),
+                   "/home/asharma/Desktop/ml_models/test_sets/recent_144_reviewed"]
+TEST_DIR = next((p for p in TEST_CANDIDATES if os.path.isdir(p)), None)
+if TEST_DIR is None:
+    raise SystemExit("recent_144_reviewed not found. Unzip test_sets.zip in the repository folder (see the README of the repository).")     # the 144 reviewed newest pictures: NEVER trained on
 TAG = f"plain24_distill_{INPUTS}_s{SEED}"       # results go to results_plain24_distill_2X_s0 and so on, so no other model is touched
 BASE = f"{ROOT}/ml_unet_1764"                       # this notebook's results are saved here
 RES = f"{BASE}/results_{TAG}"

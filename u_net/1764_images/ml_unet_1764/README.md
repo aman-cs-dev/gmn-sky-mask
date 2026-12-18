@@ -1,6 +1,6 @@
 # Sky mask from a flat: U-Net 1764
 
-**Status: draft.** Numbers below come from the saved notebook outputs and CSV files of this project, measured with the PyTorch model; the TFLite file that RMS uses gives the same results (section 6.9). Anything marked `TODO` has not been measured yet or still needs a decision. Licence and data-release terms are not decided (see section 10).
+**Status: draft.** Numbers below come from the saved notebook outputs and CSV files of this project, measured with the PyTorch model; the TFLite file that RMS uses gives the same results (section 6.9). Anything marked `TODO` has not been measured yet or still needs a decision. Licence: GPL-3.0; the GMN agreed to the release of the data (see section 10).
 
 **Update 2026-12-17:** (1) The masks of the unseen-camera test set were found to be partly wrong and were corrected by hand; the unseen numbers in sections 6.2, 6.5, 6.6, 6.7 and 6.9 below were measured with the **old, uncorrected masks** and are kept only for history. (2) A **new test set of 79 cameras** was added. (3) A **small model (4.4 MB, base 24, distilled)** was built because RMS wants a file of at most 10 MB. Its results, with the corrected masks and the new test set, are in **section 6.10**. The RMS prototype still uses the 24.7 MB file.
 
@@ -446,19 +446,19 @@ A prototype button **ML Mask** exists in a local copy of the RMS repository (the
 2. Click **ML Mask**; the model runs on the flat (about 1 second on a desktop CPU, no GPU needed) and the result appears as an editable mask.
 3. Fix it with the polygon and brush tools, then save `mask.bmp`.
 
-The prototype uses the cutoff 0.10. The model file (`unet_v1.tflite`, 24.7 MB) is looked for in `share/automask/`, or taken from the path in the environment variable `RMS_AUTOMASK_MODEL`. If it is not found, the code can download it once from a GitHub Release link, with a SHA-256 check and a model version number in the file name. If no TFLite runtime is installed the button is greyed out, and every other problem is shown as a message. See `Guides/AutoMask.md` in the RMS copy.
+The prototype uses the cutoff 0.10. The model file (`unet_v2.tflite`, the small 4.4 MB model) is looked for in `share/automask/`, or taken from the path in the environment variable `RMS_AUTOMASK_MODEL`. If it is not found, the code can download it once from a GitHub Release link, with a SHA-256 check and a model version number in the file name. If no TFLite runtime is installed the button is greyed out, and every other problem is shown as a message. See `Guides/AutoMask.md` in the RMS copy.
 
-**A smaller model is a candidate** (section 6.10, `2X` seed 1, 4.4 MB). The RMS copy has **not** been changed for it yet: it needs the black top-hat channel computed in `AutoMask.py` with cv2 (no new dependency), the new file name, checksum and size, and an updated `Guides/AutoMask.md`.
+**The RMS copy uses the small model** (section 6.10, `2X` seed 1, 4.4 MB, file `unet_v2.tflite`): `AutoMask.py` computes the black top-hat channel with cv2 (no new dependency) and checks the SHA-256 after the download. The older 24.7 MB model (`unet_v1`) cannot be used with this code: it expects different input channels.
 
-**Not decided yet:** where the model file lives for everyone else: committed to the repository (24.7 MB, about 8% more to clone, and every retrained version would add another 25 MB to the history) or a GitHub Release file downloaded on first use. The download link is empty until the model is published. Both need Denis's agreement.
+**Where the model file lives:** it is not committed to the RMS repository. It is a GitHub Release file (`model-v2` of https://github.com/aman-cs-dev/gmn-sky-mask), downloaded on first use with a SHA-256 check. The same file is in `models/` of this repository.
 
 ## 10. Licence, data release, open questions
 
-- **Licence:** `TODO`. RMS itself is GPL-3, so the RMS integration code will be as well. The licence of the model weights and of this project's code has not been decided.
-- **Pretrained encoder:** the encoder was initialised from torchvision's ImageNet ResNet34 weights. `TODO`: check what the ImageNet and torchvision terms allow for a released model.
-- **Data:** the flats and masks belong to the Global Meteor Network. Permission to release the pictures, the masks or the camera IDs is **not yet decided**; this document therefore gives country groups only and no camera names.
+- **Licence:** GPL-3.0 for the code and the two models (file `LICENSE`), the same licence as RMS.
+- **Pretrained encoder:** the big model's encoder was initialised from torchvision's ImageNet ResNet34 weights. `TODO`: check what the ImageNet and torchvision terms allow for a released model. The small 4.4 MB model is trained from scratch, but it was trained to copy the big model.
+- **Data:** the flats and masks belong to the Global Meteor Network. The GMN agreed (Denis Vida) to release the training and test pictures; they are release files of the repository (`data-v1`). This document gives country groups only and no camera names.
 - **YOLO:** Ultralytics YOLO is AGPL-3.0; it is not used in the RMS integration.
-- **Decision for Denis (model size):** the shipped file is 24.7 MB; a 4.4 MB model that fits the 10 MB limit loses about 0.004 to 0.04 pooled IoU depending on the test set (6.10). Is that loss acceptable, and which of the two should RMS ship?
-- **Open questions:** which model format RMS should ship (PyTorch or TFLite or ONNX), how the model file is distributed (Release file or Git LFS), cameras that upload masks but no flats, and how to get more different cameras for training.
+- **Model size:** the 24.7 MB model against the 4.4 MB model (6.10: the small one loses about 0.004 to 0.04 pooled IoU depending on the test set). Denis saw this trade-off and accepted the small model for RMS.
+- **Open questions:** cameras that upload masks but no flats, how to get more different cameras for training, and the speed on a Raspberry Pi (not measured).
 
 **Authors and acknowledgements:** `TODO`.

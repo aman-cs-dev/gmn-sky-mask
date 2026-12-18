@@ -161,10 +161,64 @@ You do not need the two `weights_experiments_*` files to run or retrain the fina
 
 The flats and masks come from GMN cameras, and the GMN agreed to this release. The file `unet_v2.tflite` that RMS downloads is in a separate small release, **`model-v2`** (only the 4.4 MB model), so RMS does not need the big files.
 
-## Quick use
+## Quick use: SkyFit
 
-- **In SkyFit:** apply `rms/skyfit_ml_mask.patch` to an RMS checkout, copy `rms/AutoMask.py` to `RMS/Routines/` and `rms/AutoMask.md` to `Guides/`, and put `models/unet_v2_small_4.4MB.tflite` at `share/automask/unet_v2.tflite` (or set `RMS_AUTOMASK_MODEL` to its path). No PyTorch is needed; RMS already installs a TFLite runtime.
-- **Score a model:** unpack the test sets, then `python u_net/1764_images/score_channels.py` (PyTorch) or `check_tflite_2x.py` (TFLite; run in the conversion environment).
-- **Train again:** unpack the training set, then see section 8 of the model card (`train_unet_1764.py` for the big model; `train_unet_1764_plain24_distill_ch.py --inputs 2X --seed 1` for the small one, which also needs the big model's weights as its teacher).
+Apply `rms/skyfit_ml_mask.patch` to an RMS checkout, copy `rms/AutoMask.py` to `RMS/Routines/` and `rms/AutoMask.md` to `Guides/`, and put `models/unet_v2_small_4.4MB.tflite` at `share/automask/unet_v2.tflite` (or set `RMS_AUTOMASK_MODEL` to its path). No PyTorch is needed; RMS already installs a TFLite runtime. The finished version of this change is also the branch `automask-ml-mask` of https://github.com/aman-cs-dev/RMS .
 
-Several scripts have the author's folder names written into them (`/home/asharma/...`); change the path lines at the top before running them elsewhere.
+## Train, score and convert it yourself (needs PyTorch; training needs a GPU)
+
+Everything below is run from the repository folder. You need the data of the release `data-v1` (see the table above).
+
+**Step 1. Install and download the data.**
+
+```bash
+python -m pip install torch torchvision opencv-python numpy matplotlib
+```
+
+```bash
+for f in training_set_1764.zip test_sets.zip weights_pytorch.zip; do curl -L -O https://github.com/GMN-Contrails/GMN-Auto-Mask/releases/download/data-v1/$f; done
+```
+
+**Step 2. Unpack it.**
+
+```bash
+unzip -q training_set_1764.zip -d u_net/1764_images && unzip -q test_sets.zip && unzip -q weights_pytorch.zip
+```
+
+This creates `u_net/1764_images/final_dataset/` (the 1764 training pictures), `test_sets/`, and the two PyTorch models in `u_net/1764_images/ml_unet_1764/`.
+
+**Step 3. Try the training on a few pictures first** (short; it checks that the data and the teacher model are found):
+
+```bash
+cd u_net/1764_images && python -u train_unet_1764_plain24_distill_ch.py --inputs 2X --seed 1 --epochs 2 --limit 20
+```
+
+**Step 4. Train.** Both scripts save their results in `u_net/1764_images/ml_unet_1764/results_<name>/`.
+
+| What | Command (in `u_net/1764_images`) | Notes |
+|---|---|---|
+| Big model (ResNet34 encoder), seed 0 | `python -u train_unet_1764.py 2>&1 \| tee train_unet_1764.log` | about 4 hours on a modern GPU. It is also the teacher of the small model, and it is already in `weights_pytorch.zip`, so you can skip this. Seed 1: `train_unet_1764_s1.py`. |
+| **Small model, the chosen one** (base 24, distilled, input `2X`, seed 1) | `python -u train_unet_1764_plain24_distill_ch.py --inputs 2X --seed 1 2>&1 \| tee train_distill_2X_s1.log` | needs the big model's weights as teacher (`results_pretrained_s0/`, in `weights_pytorch.zip`). Other inputs: `--inputs 12`, `X`, `1X`; other seed: `--seed 0`. |
+| Other small U-Nets | `python -u train_unet_1764_plain8.py` (also `plain16`, `plain24`, `plain32`, `plain16_distill`, `plain24_distill`) | the width experiments of the model card |
+
+**Step 5. Score** (about 3 minutes on the CPU; it scores every model whose file it finds, on the four test sets):
+
+```bash
+python score_channels.py
+```
+
+**Step 6. Convert the small model to TFLite** (4.4 MB, 8-bit weights). This needs a separate environment with `litert-torch` and PyTorch (the script header says how), not the one used above:
+
+```bash
+python export_tflite_2x.py && python check_tflite_2x.py
+```
+
+The first writes `ml_unet_1764/tflite/unet_1764_plain24_distill_2X_s1_wi8.tflite` and the float version, and compares them with the PyTorch model. The second scores the TFLite file on the four test sets (cutoff 0.10).
+
+**Step 7. Use your new model** on a flat, back at the repository folder:
+
+```bash
+cd ../.. && python examples/predict.py examples/de000y_flat.bmp --model u_net/1764_images/ml_unet_1764/tflite/unet_1764_plain24_distill_2X_s1_wi8.tflite
+```
+
+The training scripts look for the data in their own folder (`u_net/1764_images`). Older notebooks and the scripts in `labelling/` still have the author's folder names (`/home/asharma/...`); change the path lines at the top before running them elsewhere.
