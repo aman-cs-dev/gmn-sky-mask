@@ -411,8 +411,6 @@ Paths are relative to the project folder.
 | Second seed model | `.../results_pretrained_s1/unet_1764_pretrained_s1.pt` |
 | Training data | `u_net/1764_images/final_dataset/` |
 | Test sets | `test_sets/recent_144_reviewed`, `test_sets/pilot_heldout`, `test_sets/pilot_heldout2`, `test_sets/big4_nov3` |
-| Comparison notebook (1649 vs 1764, U-Net and YOLO) | `notebooks/compare_1764_heldout.ipynb` (at the top of the repository) |
-| Saved per-picture scores | `comparison/heldout_1649_vs_1764_per_picture.csv` |
 | Labelling tools | `check_masks.py`, `maskcore.py`, `mask_editor.py`, `mask_editor.html`, `make_manifest.py`, `make_label_priority.py` |
 | Extra-night picking | `pilot_pick.py` (runs on the data server), `make_pilot_review.py`, `make_pilot_trainset.py` |
 | Small model: training (distillation, input `12`, base 24) | `u_net/1764_images/train_unet_1764_plain24_distill.py` |
@@ -434,7 +432,7 @@ Paths are relative to the project folder.
 | Size | 97,959,839 bytes (about 98 MB) |
 | SHA-256 | `adfdee724db75c5bb8c8345b214bd46160496f9cfc0d95527a2d502f1debf3e9` |
 
-To train again: put the training pictures in `final_dataset` and the test pictures in `recent_144_reviewed` next to the script, then run `python -u train_unet_1764.py` (about 4 hours on a modern GPU; set `EPOCHS = 2` first to check that everything runs). To rescore: open `compare_1764_heldout.ipynb` and use "Restart and Run All".
+To train again: put the training pictures in `final_dataset` and the test pictures in `recent_144_reviewed` next to the script, then run `python -u train_unet_1764.py` (about 4 hours on a modern GPU; set `EPOCHS = 2` first to check that everything runs). To rescore: run `python score_channels.py` in `u_net/1764_images` (see the README of the repository).
 
 Software used: Python 3.11, PyTorch 2.x and torchvision (the saved file loads with `torch.load(..., weights_only=True)`), OpenCV, NumPy.
 
