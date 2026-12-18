@@ -94,7 +94,7 @@ Both are 8-bit-weight TFLite files; the numbers are for the TFLite files at cuto
 | `README.md` | this page |
 | `LICENSE` | GPL-3.0 |
 | `GMN_Auto_Mask_demo.ipynb` | the demo notebook: which model is called, the measurements on all test sets, the masks side by side, your own flat |
-| `compare_1764_heldout.ipynb`, `compare_small_models.ipynb` | notebooks that compare the models picture by picture (they have saved outputs; they are not needed to run the demo) |
+| `notebooks/` | `compare_1764_heldout.ipynb` and `compare_small_models.ipynb`: older notebooks that compare the models picture by picture (the pictures are saved inside, so the files are big; they are not needed to run the demo) |
 | `.gitignore` | tells git not to store the data, the PyTorch weights and the outputs |
 
 **`models/`: the trained models (what runs)**

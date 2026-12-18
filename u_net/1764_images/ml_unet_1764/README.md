@@ -411,7 +411,7 @@ Paths are relative to the project folder.
 | Second seed model | `.../results_pretrained_s1/unet_1764_pretrained_s1.pt` |
 | Training data | `u_net/1764_images/final_dataset/` |
 | Test sets | `test_sets/recent_144_reviewed`, `test_sets/pilot_heldout`, `test_sets/pilot_heldout2`, `test_sets/big4_nov3` |
-| Comparison notebook (1649 vs 1764, U-Net and YOLO) | `compare_1764_heldout.ipynb` |
+| Comparison notebook (1649 vs 1764, U-Net and YOLO) | `notebooks/compare_1764_heldout.ipynb` (at the top of the repository) |
 | Saved per-picture scores | `comparison/heldout_1649_vs_1764_per_picture.csv` |
 | Labelling tools | `check_masks.py`, `maskcore.py`, `mask_editor.py`, `mask_editor.html`, `make_manifest.py`, `make_label_priority.py` |
 | Extra-night picking | `pilot_pick.py` (runs on the data server), `make_pilot_review.py`, `make_pilot_trainset.py` |
