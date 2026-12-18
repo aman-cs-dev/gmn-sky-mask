@@ -6,22 +6,65 @@ A neural network that looks at the **flat** picture of a meteor camera (`flat.bm
 
 **The full description, method and all results are in the model card:** [`u_net/1764_images/ml_unet_1764/README.md`](u_net/1764_images/ml_unet_1764/README.md).
 
-## Start here: the notebook
+## Run it yourself, step by step
 
-**[`GMN_Auto_Mask_demo.ipynb`](GMN_Auto_Mask_demo.ipynb)** shows which model is called (file, size, checksum, input, output), then the **measurements** on all test sets (it downloads the test pictures from the release `data-v1` once), then the **masks side by side** with the hand-made masks, and lets you run your own flat. Open it in Jupyter or VS Code and run the cells from top to bottom.
+You need **Python 3.9 or newer** and **Git**. Check with `python --version` and `git --version` in a terminal (on Windows, open "Command Prompt"; if `python` is not found, try `py`). You need an internet connection for steps 1, 2 and 4.
 
-## Try it in one minute (nothing else needed)
-
-You need Python and a flat picture. Three example flats (with their hand-made masks) are in `examples/`. The `flat.bmp` of your own camera is in the night's folder that RMS makes.
+**Step 1. Get the code.**
 
 ```bash
 git clone https://github.com/GMN-Contrails/GMN-Auto-Mask.git
 cd GMN-Auto-Mask
-pip install numpy opencv-python ai-edge-litert      # on an older Python: tflite-runtime instead of ai-edge-litert
+```
+
+**Step 2. Install the packages** (about 1 minute). Everything below needs only these; no PyTorch and no GPU.
+
+```bash
+python -m pip install numpy opencv-python matplotlib ai-edge-litert notebook
+```
+
+(On an older Python where `ai-edge-litert` cannot be installed, use `tflite-runtime` in its place.)
+
+**Step 3. Make a mask from an example flat** (a few seconds).
+
+```bash
 python examples/predict.py examples/de000y_flat.bmp --truth examples/de000y_true_mask.bmp
 ```
 
-It prints the share of the picture that is object (and the IoU with the hand-made mask), and writes `examples/output/de000y_flat_mask.bmp` (black = object, white = sky) and `de000y_flat_overlay.png` (the flat with the object in red). With your own flat: `python examples/predict.py /path/to/flat.bmp`. It takes about half a second per picture on a normal computer. No PyTorch and no GPU are needed.
+It prints how much of the picture is object and the IoU with the hand-made mask (1.00 = identical; this one gives 0.75). Look at the two new files in the folder `examples/output/`: `de000y_flat_overlay.png` (the flat with the object in red) and `de000y_flat_mask.bmp` (black = object, white = sky). The other two example flats work the same way: `au004n_flat.bmp` and `usc0s1_flat.bmp`.
+
+**Step 4. Open the notebook: measurements and masks.** Start it **from the repository folder** (the folder you are in after step 1):
+
+```bash
+python -m notebook GMN_Auto_Mask_demo.ipynb
+```
+
+A browser page opens. Click **Run → Run All Cells**, or press Shift+Enter on each cell, from top to bottom. The notebook shows:
+1. which model is called (file, size, checksum, input, output);
+2. the **measurements** on all test images (table below);
+3. the **masks side by side**: the flat, the hand-made mask, the model's mask, and both outlines on the flat;
+4. a cell where you can put the path of **your own flat**.
+
+The first run downloads the test images once (163 MB). The full measurement takes about 3 minutes. For a quick run (20 seconds), change `LIMIT = None` to `LIMIT = 10` in the measurements cell. If the download fails, open the page [Releases](https://github.com/GMN-Contrails/GMN-Auto-Mask/releases), download `test_sets.zip`, and unzip it **inside the repository folder**, so that the folder `test_sets/` is next to `README.md`. Then run the notebook again.
+
+**Step 5. Your own flat.** The `flat.bmp` of a night is in the night's folder that RMS makes.
+
+```bash
+python examples/predict.py /path/to/flat.bmp
+```
+
+## The test images
+
+They are flats of GMN cameras with a **hand-checked mask** (`flat.bmp` and `mask.bmp` in each folder; black = object). The model was **not trained** on any of them. They are in the release `data-v1` as `test_sets.zip` (163 MB), and the notebook downloads them for you.
+
+| Set (folder in `test_sets/`) | Pictures | What it tests |
+|---|---|---|
+| `pilot_heldout`, `pilot_heldout2` | 117 nights (104 with an object) | other nights of cameras that are in the training set |
+| `big4_nov3` | 37 pictures from 15 cameras (34 with an object) | cameras the model has **never seen** (masks corrected by hand) |
+| `recent_144_reviewed` | 144 pictures (110 with an object) | an older mixed set |
+| `new_cameras_dec17` | 79 pictures from 79 cameras (46 with an object) | new cameras, one picture each |
+
+The measurements count only pictures that have an object in the mask. The **training images** (1764 flats with masks) are in the same release as `training_set_1764.zip` (708 MB); they are only needed to train again.
 
 ## The two models
 
