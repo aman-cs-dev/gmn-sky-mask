@@ -68,6 +68,8 @@ The measurements count only pictures that have an object in the mask. The **trai
 
 ## The two models
 
+**The model used by `examples/predict.py`, the notebook and SkyFit is `models/unet_v2_small_4.4MB.tflite` (4.4 MB).** The second file is the older, larger model, kept only for comparison.
+
 | File | Size | What it is | Pooled IoU (known / unseen / older 144 / 79 new cameras) |
 |---|---|---|---|
 | [`models/unet_v2_small_4.4MB.tflite`](models/unet_v2_small_4.4MB.tflite) | **4.4 MB** | Small U-Net (base 24), distilled from the big one. Input: standardized brightness and a black top-hat. | 0.799 / 0.706 / 0.805 / 0.701 |
@@ -75,17 +77,64 @@ The measurements count only pictures that have an object in the mask. The **trai
 
 Both are 8-bit-weight TFLite files; the numbers are for the TFLite files at cutoff 0.10. `models/SHA256SUMS.txt` has the checksums. **The two models need different input channels** (see `rms/AutoMask.py` for the small one); do not swap the files without changing the input code.
 
-## What is in this repository
+## What is in each folder
 
-| Folder | Content |
+**Top level**
+
+| File | What it is |
 |---|---|
-| `examples/` | `predict.py` (flat in, mask out) and three example flats with hand-made masks |
-| `models/` | the two TFLite files |
-| `u_net/1764_images/` | training scripts (big model, small models, distillation, input variants), scoring scripts, TFLite conversion and check scripts, notebooks, training log |
-| `u_net/1764_images/ml_unet_1764/README.md` | the model card |
-| `labelling/` | the tools used to check and fix the masks by hand (`check_masks.py`, `mask_editor.py`), to pick extra nights, and to find and fetch flats from a data server (read-only) |
-| `rms/` | `AutoMask.py` (the TFLite code for RMS), `AutoMask.md` (its guide) and `skyfit_ml_mask.patch` (the ML Mask button in SkyFit) |
-| `compare_*.ipynb` | notebooks that compare the models |
+| `README.md` | this page |
+| `LICENSE` | GPL-3.0 |
+| `GMN_Auto_Mask_demo.ipynb` | the demo notebook: which model is called, the measurements on all test sets, the masks side by side, your own flat |
+| `compare_1764_heldout.ipynb`, `compare_small_models.ipynb` | notebooks that compare the models picture by picture (they have saved outputs; they are not needed to run the demo) |
+| `.gitignore` | tells git not to store the data, the PyTorch weights and the outputs |
+
+**`models/`: the trained models (what runs)**
+- `unet_v2_small_4.4MB.tflite`: the model we use. Small U-Net, 4.4 MB. Inputs: standardized brightness and black top-hat.
+- `unet_v1_resnet34_24.7MB.tflite`: the older, larger model (ResNet34 encoder). Different input channels. Kept for comparison.
+- `SHA256SUMS.txt`: checksums of the two files.
+
+**`examples/`: try the model without any data**
+- `predict.py`: flat in, mask and overlay picture out.
+- three example flats (`au004n`, `de000y`, `usc0s1`), each with its hand-made mask (`*_true_mask.bmp`).
+
+**`rms/`: how the model connects to RMS and SkyFit**
+- `AutoMask.py`: builds the two input channels, runs the TFLite model, returns the mask (0 = object, 255 = sky), and downloads the model once if it is missing. `predict.py` and the notebook use it too.
+- `AutoMask.md`: the guide for this code.
+- `skyfit_ml_mask.patch`: the changes to RMS that add the **ML Mask** button to SkyFit.
+
+**`u_net/1764_images/`: training, scoring and converting (needs PyTorch; the training data is not in git)**
+
+| Files | What they do |
+|---|---|
+| `train_unet_1764.py`, `train_unet_1764_s1.py` | train the big model (ResNet34 encoder), seed 0 and seed 1 |
+| `train_unet_1764_plain8.py`, `plain16`, `plain24`, `plain32` | train small U-Nets of different widths from scratch |
+| `train_unet_1764_plain16_distill.py`, `plain24_distill.py` | train a small U-Net to copy the big model (distillation) |
+| `train_unet_1764_plain24_distill_ch.py` | the final small model: distillation with a choice of input channels (`--inputs 2X` is the model we use) |
+| `score_plain_models.py`, `score_channels.py` | score the PyTorch models on all test pictures (pooled IoU, precision, recall) |
+| `export_tflite.py`, `export_tflite_2x.py` | convert a trained PyTorch model to a TFLite file (big model, small model) |
+| `quantize_tflite.py` | make smaller TFLite versions (8-bit and 4-bit weights) |
+| `check_tflite.py`, `check_tflite_2x.py` | check that a TFLite file gives the same masks as its PyTorch model, and score it |
+| `ablate_blocks.py`, `check_new_channel.py` | experiments: which blocks of the big model matter least, and whether a new input channel separates object and sky |
+| `ml_unet_1764.ipynb`, `compare_new_masks.ipynb` | the notebook the big model was made from, and a notebook that compares hand-made masks with the models' masks on the new cameras |
+| `train_unet_1764.log` | the training log of the big model |
+| `ml_unet_1764/README.md` | **the model card**: method, all results, limits |
+
+**`labelling/`: how the training and test masks were made (tools for people who label)**
+
+| Files | What they do |
+|---|---|
+| `mask_editor.py`, `mask_editor.html` | a mask editor that runs in the browser: look at a flat and its mask, fix it, mark it as checked |
+| `check_masks.py`, `maskcore.py` | check a whole folder tree of flats and masks automatically (empty masks, wrong sizes, and so on) and write a report; `maskcore.py` has the helper functions |
+| `make_manifest.py` | tags the reviewed masks by picture type and writes a manifest |
+| `make_label_priority.py` | picks a country-balanced set of cameras to label next |
+| `make_pilot_review.py`, `make_pilot_trainset.py` | extra nights of cameras that are in the training set: build the review folder, then split into extra training nights and a held-out test night per camera |
+| `make_week_review.py`, `make_new_review.py` | build the review folders for the test cameras (a week of flats, and the new cameras) for the mask editor |
+| `pilot_pick.py`, `scan_new_flats.py`, `count_new_flats.py`, `fetch_new_flats.py`, `fill_missing.sh` | find flats of cameras on the data server and copy chosen ones out (the first four only read from the server) |
+| `unet_train.py`, `compare_two_unets.py` | the first training script, and a comparison of the plain U-Net with a deeper U-Net |
+| `make_release_zips.sh` | builds the zip files of the data release |
+
+**Folders that appear when you unpack or train (not in git):** `u_net/1764_images/final_dataset/` (the training flats and masks), `test_sets/` (the test pictures), `u_net/1764_images/ml_unet_1764/results_*/` (trained PyTorch models), and `examples/output/` (what `predict.py` writes).
 
 ## What is NOT in git: data and PyTorch weights
 
