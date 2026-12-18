@@ -2,7 +2,7 @@
 
 A neural network that looks at the **flat** picture of a meteor camera (`flat.bmp`) and draws the **mask** (`mask.bmp`): the trees, buildings and other fixed things that must be ignored. Black (0) = object, white (255) = sky, the same convention as RMS. It was built for the Global Meteor Network (GMN) and runs in SkyFit (the **ML Mask** button) with TensorFlow Lite, without PyTorch.
 
-**Status: private draft.** Licence, authorship and data-release terms are not decided (see the model card, section 10). Always check the result by eye: the model gives a first draft of a mask, not a finished one.
+**Status: private draft.** The code and the two models are under the GPL-3.0 licence (see `LICENSE`). The data is not covered by it: it belongs to the Global Meteor Network, and its release and the authorship are not decided (see the model card, section 10). Always check the result by eye: the model gives a first draft of a mask, not a finished one.
 
 **The full description, method and all results are in the model card:** [`u_net/1764_images/ml_unet_1764/README.md`](u_net/1764_images/ml_unet_1764/README.md).
 
