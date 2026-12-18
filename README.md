@@ -15,8 +15,8 @@ A neural network that looks at the **flat** picture of a meteor camera (`flat.bm
 You need Python and a flat picture. Three example flats (with their hand-made masks) are in `examples/`. The `flat.bmp` of your own camera is in the night's folder that RMS makes.
 
 ```bash
-git clone https://github.com/aman-cs-dev/gmn-sky-mask.git
-cd gmn-sky-mask
+git clone https://github.com/GMN-Contrails/GMN-Auto-Mask.git
+cd GMN-Auto-Mask
 pip install numpy opencv-python ai-edge-litert      # on an older Python: tflite-runtime instead of ai-edge-litert
 python examples/predict.py examples/de000y_flat.bmp --truth examples/de000y_true_mask.bmp
 ```
