@@ -1,0 +1,12 @@
+# data and big files are not kept in git (they are attached to the GitHub Release)
+final_dataset/
+test_sets/
+results*/
+*.pt
+*.npy
+*.zip
+# not the two shipped models
+*.tflite
+!models/*.tflite
+__pycache__/
+.ipynb_checkpoints/

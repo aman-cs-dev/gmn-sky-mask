@@ -1,0 +1,2 @@
+4137cedeae48c90f848ba026df1f91f01b081d1f398aeaaa8126b4ed9c2da854  unet_v1_resnet34_24.7MB.tflite
+1de086cc677fac65286aa4768415feab2de2e71173f4fff0ad21306fb4c91c60  unet_v2_small_4.4MB.tflite
