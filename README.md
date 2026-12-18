@@ -153,7 +153,11 @@ They are too big for git, so they are attached to the GitHub **Release `data-v1`
 | `training_set_1764.zip` | the 1764 training flats and masks (`final_dataset/<name>/{flat.bmp, mask.bmp}`) | the folder `u_net/1764_images/` (it creates `final_dataset/`) |
 | `test_sets.zip` | the test sets: `pilot_heldout`, `pilot_heldout2`, `recent_144_reviewed`, `big4_nov3` (corrected masks, old ones kept as `mask_old.bmp`), `new_cameras_dec17` | the repository folder (it creates `test_sets/`) |
 | `weights_pytorch.zip` | PyTorch weights: the big model seed 0 and the small model (2X, seed 1) | the repository folder (the paths inside the zip are already right) |
-| `SHA256SUMS.txt` | checksums of the files above | |
+| `weights_experiments_big.zip` | PyTorch weights of the other experiments with the big model (ResNet34 encoder): training sets of 660, 1057, 1306, 1531, 1649 and 1764 images, seed 1, and others (1.3 GB) | the repository folder (it creates the folders `u_net/<N>_images/...`) |
+| `weights_experiments_small.zip` | PyTorch weights of the other small U-Nets: widths 8, 16, 24 and 32, with and without distillation, and the input-channel experiments (303 MB) | the repository folder |
+| `SHA256SUMS.txt`, `SHA256SUMS_experiments.txt` | checksums of the files above | |
+
+You do not need the two `weights_experiments_*` files to run or retrain the final model. They are kept so that every result in the model card can be checked: each file is in a folder named after its experiment.
 
 The flats and masks come from GMN cameras, and the GMN agreed to this release. The file `unet_v2.tflite` that RMS downloads is in a separate small release, **`model-v2`** (only the 4.4 MB model), so RMS does not need the big files.
 
