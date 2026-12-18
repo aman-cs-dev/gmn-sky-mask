@@ -31,7 +31,15 @@ python -m pip install numpy opencv-python matplotlib ai-edge-litert notebook
 python examples/predict.py examples/de000y_flat.bmp --truth examples/de000y_true_mask.bmp
 ```
 
-It prints how much of the picture is object and the IoU with the hand-made mask (1.00 = identical; this one gives 0.75). Look at the two new files in the folder `examples/output/`: `de000y_flat_overlay.png` (the flat with the object in red) and `de000y_flat_mask.bmp` (black = object, white = sky). The other two example flats work the same way: `au004n_flat.bmp` and `usc0s1_flat.bmp`.
+It prints how much of the picture is object and the IoU with the hand-made mask (1.00 = identical; this one gives 0.75). Look at the two new files in the folder `examples/output/`: `de000y_flat_overlay.png` (the flat with the object in red) and `de000y_flat_mask.bmp` (black = object, white = sky). **Other cameras.** Change the flat (and its `--truth` mask, which must be from the same camera). The three examples:
+
+| Camera | What the flat shows | Command | IoU |
+|---|---|---|---|
+| `de000y` | tree wall at both sides and a tree at the bottom | `python examples/predict.py examples/de000y_flat.bmp --truth examples/de000y_true_mask.bmp` | 0.75 |
+| `au004n` | trees in the two bottom corners, an easy case | `python examples/predict.py examples/au004n_flat.bmp --truth examples/au004n_true_mask.bmp` | 0.91 |
+| `usc0s1` | a long row of bare trees and a lamp at the bottom | `python examples/predict.py examples/usc0s1_flat.bmp --truth examples/usc0s1_true_mask.bmp` | 0.86 |
+
+`--truth` is optional: it only adds the IoU line. Without it, the mask and the overlay picture are still written, so use `python examples/predict.py /path/to/flat.bmp` for any flat of your own. You can give several flats in one command, and `--out some_folder` chooses where the results are saved. All results are written to `examples/output/`, named after the flat.
 
 **Step 4. Open the notebook: measurements and masks.** Start it **from the repository folder** (the folder you are in after step 1):
 
